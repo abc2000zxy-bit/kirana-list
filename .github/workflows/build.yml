@@ -33,6 +33,19 @@ jobs:
             npx cap add android
           fi
 
+      - name: Replace app icon with icon/icon.png
+        run: |
+          for pair in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            density=${pair%%:*}
+            size=${pair##*:}
+            dir=android/app/src/main/res/mipmap-$density
+            mkdir -p "$dir"
+            convert icon/icon.png -resize ${size}x${size} "$dir/ic_launcher.png"
+            cp "$dir/ic_launcher.png" "$dir/ic_launcher_round.png"
+          done
+          # Remove the adaptive icon XML so the PNGs above are used on Android 8+
+          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher*.xml
+
       - name: Sync web files into Android project
         run: npx cap sync android
 
